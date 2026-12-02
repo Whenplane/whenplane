@@ -7,7 +7,7 @@ export const GET = (async ({fetch}) => {
   // In the future this will be from a database, but this will be fine for now. (update a year later: heh)
 
 
-  const data: SpecialStream | false = /*Date.now() > 1742608091103 ?*/ {
+  const data: SpecialStream | false = /*Date.now() > 1742608091103 ?*/ /*{
     title: "10 Year Floatplane Anniversary Stream",
     // subtitle: "David Week",
     thumbnail: "https://pbs.floatplane.com/stream_thumbnails/5c13f3c006f1be15e08e05c0/543077325934758_1794249022046.jpeg",
@@ -21,7 +21,7 @@ export const GET = (async ({fetch}) => {
     // twitchNotes: "first half",
 
     onYoutube: false
-  } //: false as SpecialStream | false;
+  } //:*/ false as SpecialStream | false;
 
   if(!data) {
     return json(data);
