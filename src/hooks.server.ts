@@ -79,7 +79,8 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 
     let id = event.cookies.get("id");
-    if(!id) {
+    // dont set id on root or live status frame, to make sure they are cachable more often
+    if(!id && event.url.pathname !== "/" && event.url.pathname !== "/floatplane/liveStatusFrame") {
         id = crypto.randomUUID();
         const expires = new Date();
         expires.setUTCFullYear(expires.getUTCFullYear() + 1);
@@ -248,7 +249,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
 
     if(event.url.pathname === "/") {
-        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 30}`);
+        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 60}`);
     }
     if(event.url.pathname === "/floatplane") {
         response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 60 * 60}`);
