@@ -8,7 +8,7 @@ import type {
 import type { TimingEntry } from "./app";
 import { report } from "$lib/server/instance-analytics.ts";
 import { env } from "$env/dynamic/private";
-import { isNearWan } from "$lib/timeUtils.ts";
+import { isLargeNearWan, isNearWan } from "$lib/timeUtils.ts";
 
 const reportedIds: {[key: string]: number} = {};
 
@@ -249,7 +249,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
 
     if(event.url.pathname === "/") {
-        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 5 * 60}`);
+        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 15 * 60}`);
     }
     if(event.url.pathname === "/floatplane") {
         response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 60 * 60}`);
@@ -266,6 +266,9 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
     if(event.url.pathname.startsWith("/history/show/") && event.url.pathname.endsWith("/transcript")) {
         response.headers.set("Cache-Control", `public, max-age=${response.status === 404 ? 30 : 24 * 60 * 60}`);
+    }
+    if(event.url.pathname === "/history") {
+        response.headers.set("Cache-Control", `public, max-age=${isLargeNearWan() ? 30 : 60 * 60}`);
     }
 
     return response;
