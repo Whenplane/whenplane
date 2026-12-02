@@ -51,18 +51,14 @@ export const load = (async ({fetch, params, url}) => {
         (async () => {
 
 
-            if(browser) {
-                // refresh latenesses once an hour
-                if(Date.now() - cachedLatenessesTime > (60 * 60e3)) {
-                    cachedLatenesses = await getAverageLateness(fetch) || cachedLatenesses;
-                    cachedLatenessesTime = Date.now()
+            // refresh latenesses once an hour in browser, 30 minutes on server
+            if(Date.now() - cachedLatenessesTime > (browser ? (60 * 60e3) : (30 * 60e3))) {
+                cachedLatenesses = await getAverageLateness(fetch) || cachedLatenesses;
+                cachedLatenessesTime = Date.now();
 
-                    latenesses = cachedLatenesses;
-                } else {
-                    latenesses = cachedLatenesses
-                }
+                latenesses = cachedLatenesses;
             } else {
-                latenesses = await getAverageLateness(fetch);
+                latenesses = cachedLatenesses
             }
 
 
