@@ -52,7 +52,7 @@
   const preShowLength = preShowStart && mainShowStart ?
     getTimeUntil(mainShowStart as Date, (preShowStart as Date).getTime()).distance :
     null;
-  const mainShowLength = mainShowStart && showEnd ?
+  const mainShowLength = data.mmShow.status === "inprogress" && mainShowStart && showEnd ?
     getTimeUntil(showEnd as Date, (mainShowStart as Date).getTime()).distance :
     null;
 

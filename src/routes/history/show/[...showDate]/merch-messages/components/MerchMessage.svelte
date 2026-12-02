@@ -78,7 +78,7 @@
 			{message.text}
 		</div>
 
-		{#if i < 250 || mounted}
+		{#if i < 100 || mounted}
 			<div class="mm-links" in:fade>
 				{#if floatplaneSeconds != null && floatplaneId}
 					<a
