@@ -11,7 +11,7 @@ import { notablePeople } from "../notable-streams/notable-people.ts";
 import type { DurableObjectNamespace } from "@cloudflare/workers-types";
 import type { SocketObject } from "../../../../app";
 import { log } from "$lib/server/server-utils.ts";
-import { isNearWan } from "$lib/timeUtils.ts";
+import { isLargeNearWan, isNearWan } from "$lib/timeUtils.ts";
 
 let lastWsMessage: string;
 
@@ -171,7 +171,7 @@ export const GET = (async ({url, fetch, locals, platform}) => {
 
     return json(response, {
         headers: {
-            "cache-control": `max-age=${isNearWan() ? 4 : 30}, public`,
+            "cache-control": `max-age=${isLargeNearWan() ? 4 : 60}, public`,
         }
     })
 }) satisfies RequestHandler;

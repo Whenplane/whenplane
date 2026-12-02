@@ -249,16 +249,16 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
 
     if(event.url.pathname === "/") {
-        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 60}`);
+        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 5 * 60}`);
     }
     if(event.url.pathname === "/floatplane") {
         response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 60 * 60}`);
     }
     if(event.url.pathname === "/floatplane/liveStatusFrame") {
-        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 30}`);
+        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 30 : 60}`);
     }
     if(event.url.pathname.startsWith("/history/show/") && event.url.pathname.endsWith("/frame")) {
-        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 30 : 30 * 60}`);
+        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 60 : 30 * 60}`);
     }
 
     return response;
