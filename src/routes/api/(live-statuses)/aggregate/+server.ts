@@ -171,7 +171,7 @@ export const GET = (async ({url, fetch, locals, platform}) => {
 
     return json(response, {
         headers: {
-            "cache-control": `max-age=${isLargeNearWan() ? 4 : 60}, public`,
+            "cache-control": `max-age=${isLargeNearWan() ? (isNearWan() ? 4 : 60) : 5 * 60}, public`,
         }
     })
 }) satisfies RequestHandler;
