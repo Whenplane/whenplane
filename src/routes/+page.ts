@@ -72,7 +72,7 @@ export const load = (async ({fetch, params, url}) => {
         })()
     ]);
 
-    if(liveStatus && overwriteData.data) {
+    if(browser && liveStatus && overwriteData.data) {
 
         if(Date.now() - overwriteData.lastData > 20e3) {
             overwriteData.data = undefined
