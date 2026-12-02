@@ -264,6 +264,9 @@ export const handle: Handle = async ({ event, resolve }) => {
         const isCurrent = event.params.showDate && isNearWan() && Date.now() - new Date(event.params.showDate).getTime() < 48 * 60 * 60e3;
         response.headers.set("Cache-Control", `public, max-age=${isCurrent ? 30 : 24 * 60 * 60}`);
     }
+    if(event.url.pathname.startsWith("/history/show/") && event.url.pathname.endsWith("/transcript")) {
+        response.headers.set("Cache-Control", `public, max-age=${response.status === 404 ? 30 : 24 * 60 * 60}`);
+    }
 
     return response;
 }
