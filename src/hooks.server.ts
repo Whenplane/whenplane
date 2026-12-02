@@ -262,10 +262,10 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
     if(event.url.pathname.startsWith("/history/show/") && event.url.pathname.endsWith("/merch-messages")) {
         const isCurrent = event.params.showDate && isNearWan() && Date.now() - new Date(event.params.showDate).getTime() < 48 * 60 * 60e3;
-        response.headers.set("Cache-Control", `public, max-age=${isCurrent ? 30 : 24 * 60 * 60}`);
+        response.headers.set("Cache-Control", `public, max-age=${isCurrent ? 30 : 30 * 24 * 60 * 60}`);
     }
     if(event.url.pathname.startsWith("/history/show/") && event.url.pathname.endsWith("/transcript")) {
-        response.headers.set("Cache-Control", `public, max-age=${response.status === 404 ? 30 : 24 * 60 * 60}`);
+        response.headers.set("Cache-Control", `public, max-age=${response.status === 404 ? 30 : 90 * 24 * 60 * 60}`);
     }
     if(event.url.pathname === "/history") {
         response.headers.set("Cache-Control", `public, max-age=${isLargeNearWan() ? 30 : 60 * 60}`);
