@@ -37,7 +37,7 @@ export async function limitBots(event: RequestEvent) {
   async function limit(bot: string) {
     if(lastLocalBotRequest[bot] === undefined) lastLocalBotRequest[bot] = 0;
     // check local before d1 to save d1 reads for when its being super spammy
-    if(Date.now() - lastLocalBotRequest[bot] < 59e3) {
+    if(Date.now() - lastLocalBotRequest[bot] < 60e3) {
       throw error(429, "You are sending too many requests! Please respect the crawl-delay")
     }
     const db = event.platform?.env?.DB;
@@ -47,7 +47,7 @@ export async function limitBots(event: RequestEvent) {
         .first<number>("lastRequest")
     )) ?? 0;
     const lastBotRequest = Math.max(lastLocalBotRequest[bot], lastD1BotRequest);
-    if(Date.now() - lastBotRequest < 59e3) {
+    if(Date.now() - lastBotRequest < 60e3) {
       if(lastBotRequest > lastLocalBotRequest[bot]) lastLocalBotRequest[bot] = lastBotRequest; // set local from d1
       console.debug(commas(Date.now() - lastBotRequest) + `ms since the last ${bot} request (from d1), blocking`)
       throw error(429, "You are sending too many requests! Please respect the crawl-delay")
