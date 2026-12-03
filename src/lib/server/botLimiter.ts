@@ -20,6 +20,9 @@ const bots = {
 }
 
 export async function limitBots(event: RequestEvent) {
+  // check host header, because if its missing then its an internal request and should be allowed
+  if(!event.request.headers.get("host")) return;
+
   const db = event.platform?.env?.DB.withSession();
   if(!db) return;
   if(first) {
