@@ -16,6 +16,7 @@ const bots = {
   "Baiduspider": "Baiduspider",
   "applebot": "apple",
   "Applebot": "apple",
+  "amazon": "amazon",
   "asn:132203,45090": "Tencent",
 }
 
@@ -70,7 +71,7 @@ export async function limitBots(event: RequestEvent) {
       throw error(429, "You already crawled this url recently!")
     } else {
       lastLocalBotRequest[bot].lastRequest = Date.now();
-      lastLocalBotRequest[bot].lastUrl = urlStr
+      lastLocalBotRequest[bot].lastUrl = urlStr;
       console.debug(commas(distance) + `ms since the last ${bot} request (from d1), allowing`)
       if(db) event.platform?.context?.waitUntil(retryD1(() =>
         db.prepare("insert into bots (bot, lastRequest, lastUrl) values (?, ?, ?) " +
