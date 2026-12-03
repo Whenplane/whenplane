@@ -9,6 +9,7 @@ import type { TimingEntry } from "./app";
 import { report } from "$lib/server/instance-analytics.ts";
 import { env } from "$env/dynamic/private";
 import { isLargeNearWan, isNearWan } from "$lib/timeUtils.ts";
+import { limitBots } from "$lib/server/botLimiter.ts";
 
 const reportedIds: {[key: string]: number} = {};
 
@@ -51,6 +52,7 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
+    if(!dev) await limitBots(event);
     const ua = event.request.headers.get("user-agent");
 
     if(event.platform?.env?.REQUESTS && event.request.headers.has("host")) {
