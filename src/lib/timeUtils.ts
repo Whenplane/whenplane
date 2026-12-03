@@ -84,7 +84,7 @@ export function getPreviousWANLuxon(now = new Date(), alternateTimes?: Alternate
         wanDate = wanDate.minus({days: 7});
     }
 
-    if(alternateTimes) {
+    if(alternateTimes?.find) {
         const dateString = `${wanDate.year}/${addZero(wanDate.month)}/${addZero(wanDate.day)}`;
         const adjustment = alternateTimes?.find(t => t.date === dateString);
         if(adjustment) {
