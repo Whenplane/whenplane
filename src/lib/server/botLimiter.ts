@@ -6,6 +6,7 @@ let first = true;
 const lastLocalBotRequest: {[key: string]: {lastRequest: number, lastUrl?: string | null}} = {};
 
 const bots = {
+  "facebook": "facebook",
   "yandex.com/bots": "yandex",
   "claude": "claude",
   "Claude": "claude",
@@ -15,7 +16,6 @@ const bots = {
   "Baiduspider": "Baiduspider",
   "applebot": "apple",
   "Applebot": "apple",
-  "facebook": "facebook",
   "asn:132203,45090": "Tencent",
 }
 
@@ -39,13 +39,16 @@ export async function limitBots(event: RequestEvent) {
   if(!ua) throw error(400, "User agent is required! If you are a bot, make sure to include either a link to contact info, or directly include contact info in the user-agent, so that I can contact you if your bot is misbehaving, instead of me just blocking you.");
 
   async function limit(bot: string) {
-    if(lastLocalBotRequest[bot] === undefined) lastLocalBotRequest[bot] = {lastRequest: 0};
-    // check local before d1 to save d1 reads for when its being super spammy
-    if(Date.now() - lastLocalBotRequest[bot].lastRequest < CRAWL_DELAY) {
-      throw error(429, "You are sending too many requests! Please respect the crawl-delay");
-    }
-    if(urlStr === lastLocalBotRequest[bot].lastUrl && Date.now() - lastLocalBotRequest[bot].lastRequest < SAME_URL_CRAWL_DELAY) {
-      throw error(429, "You already crawled this url recently!");
+    if(lastLocalBotRequest[bot] === undefined) {
+      lastLocalBotRequest[bot] = { lastRequest: 0 };
+    } else {
+      // check local before d1 to save d1 reads for when its being super spammy
+      if(Date.now() - lastLocalBotRequest[bot].lastRequest < CRAWL_DELAY) {
+        throw error(429, "You are sending too many requests! Please respect the crawl-delay");
+      }
+      if(urlStr === lastLocalBotRequest[bot].lastUrl && Date.now() - lastLocalBotRequest[bot].lastRequest < SAME_URL_CRAWL_DELAY) {
+        throw error(429, "You already crawled this url recently!");
+      }
     }
     const db = event.platform?.env?.DB;
     const lastD1BotRequestRow = (db && await retryD1(() =>
@@ -58,16 +61,17 @@ export async function limitBots(event: RequestEvent) {
       lastLocalBotRequest[bot].lastRequest = lastBotRequest; // set local from d1
       lastLocalBotRequest[bot].lastUrl = lastD1BotRequestRow.lastUrl;
     }
-    if(Date.now() - lastBotRequest < CRAWL_DELAY) {
-      console.debug(commas(Date.now() - lastBotRequest) + `ms since the last ${bot} request (from d1), blocking`)
+    const distance = Date.now() - lastBotRequest;
+    if(distance < CRAWL_DELAY) {
+      console.debug(commas(distance) + `ms since the last ${bot} request (from d1), blocking`)
       throw error(429, "You are sending too many requests! Please respect the crawl-delay")
-    } else if(urlStr === lastD1BotRequestRow.lastUrl && Date.now() - lastBotRequest < SAME_URL_CRAWL_DELAY) {
-      console.debug(commas(Date.now() - lastBotRequest) + `ms since the last ${bot} ${urlStr} request (from d1), blocking`)
+    } else if(urlStr === lastD1BotRequestRow.lastUrl && distance < SAME_URL_CRAWL_DELAY) {
+      console.debug(commas(distance) + `ms since the last ${bot} ${urlStr} request (from d1), blocking`)
       throw error(429, "You already crawled this url recently!")
     } else {
       lastLocalBotRequest[bot].lastRequest = Date.now();
       lastLocalBotRequest[bot].lastUrl = urlStr
-      console.debug(commas(Date.now() - lastBotRequest) + `ms since the last ${bot} request (from d1), allowing`)
+      console.debug(commas(distance) + `ms since the last ${bot} request (from d1), allowing`)
       if(db) event.platform?.context?.waitUntil(retryD1(() =>
         db.prepare("insert into bots (bot, lastRequest, lastUrl) values (?, ?, ?) " +
           "on conflict do " +
