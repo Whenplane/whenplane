@@ -20,7 +20,16 @@ const bots = {
   "asn:132203,45090": "Tencent",
   "WP-Safe-Scanner": "WP-Safe-Scanner",
   "sogou": "sogou",
-  "Sogou": "sogu",
+  "Semrush": "Semrush",
+  "Barkrowler": "Barkrowler",
+  "bing": "bing",
+  "dataforseo": "dataforseo",
+  "exa": "exa",
+  "Ecommerce research feasibility": "Ecommerce research feasibility",
+  "WordPress.com": "wordpress",
+  "Palo Alto Networks": "PaloAlto",
+  "Go-http": "Go-http",
+  "node": "node",
 }
 
 const CRAWL_DELAY = 60e3;
@@ -29,6 +38,7 @@ const SAME_URL_CRAWL_DELAY = 30 * 60e3;
 export async function limitBots(event: RequestEvent) {
   // check host header, because if its missing then its an internal request and should be allowed
   if(!event.request.headers.get("host")) return;
+  const isAPI = event.url.pathname.startsWith("/api");
 
   const db = event.platform?.env?.DB.withSession();
   if(!db) return;
@@ -50,7 +60,7 @@ export async function limitBots(event: RequestEvent) {
       if(Date.now() - lastLocalBotRequest[bot].lastRequest < CRAWL_DELAY) {
         throw error(429, "You are sending too many requests! Please respect the crawl-delay");
       }
-      if(urlStr === lastLocalBotRequest[bot].lastUrl && Date.now() - lastLocalBotRequest[bot].lastRequest < SAME_URL_CRAWL_DELAY) {
+      if(!isAPI && urlStr === lastLocalBotRequest[bot].lastUrl && Date.now() - lastLocalBotRequest[bot].lastRequest < SAME_URL_CRAWL_DELAY) {
         throw error(429, "You already crawled this url recently!");
       }
     }
@@ -68,7 +78,7 @@ export async function limitBots(event: RequestEvent) {
     if(distance < CRAWL_DELAY) {
       console.debug(commas(distance) + `ms since the last ${bot} request (from d1), blocking`)
       throw error(429, "You are sending too many requests! Please respect the crawl-delay")
-    } else if(urlStr === lastD1BotRequestRow.lastUrl && distance < SAME_URL_CRAWL_DELAY) {
+    } else if(!isAPI && urlStr === lastD1BotRequestRow.lastUrl && distance < SAME_URL_CRAWL_DELAY) {
       console.debug(commas(distance) + `ms since the last ${bot} ${urlStr} request (from d1), blocking`)
       throw error(429, "You already crawled this url recently!")
     } else {
