@@ -18,6 +18,7 @@ const bots = {
   "Applebot": "apple",
   "amazon": "amazon",
   "asn:132203,45090": "Tencent",
+  "WP-Safe-Scanner": "WP-Safe-Scanner"
 }
 
 const CRAWL_DELAY = 60e3;
