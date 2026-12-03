@@ -17,6 +17,7 @@ const bots = {
   "applebot": "apple",
   "Applebot": "apple",
   "amazon": "amazon",
+  "Amzn-SearchBot": "amazon",
   "asn:132203,45090": "Tencent",
   "WP-Safe-Scanner": "WP-Safe-Scanner",
   "sogou": "sogou",
