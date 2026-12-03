@@ -51,7 +51,6 @@ export async function limitBots(event: RequestEvent) {
         throw error(429, "You already crawled this url recently!");
       }
     }
-    const db = event.platform?.env?.DB;
     const lastD1BotRequestRow = (db && await retryD1(() =>
       db.prepare("select lastRequest, lastUrl from bots where bot = ?")
         .bind(bot)
