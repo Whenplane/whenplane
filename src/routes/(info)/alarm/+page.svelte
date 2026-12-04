@@ -549,15 +549,14 @@
 		<ul class="list-disc list-inside">
 			<li>Keep this tab open and your device unmuted</li>
 			<li>
-				Desktop or laptop recommended, phones/tablets might unload the page after the screen
+				Desktop or laptop recommended. Phones/tablets might unload the page after the screen
 				locks.
 			</li>
 			<li>Reloading or navigating away disarms the alarm. You will need to arm it again.</li>
 			<li>While armed, the page keeps your screen awake (if your browser supports it).</li>
 			<li>
-				Looking for alarms that work without keeping a tab open? Try <a
-					href="/notifications">push notifications</a
-				>
+				Looking for alerts that work without keeping a tab open? Try
+				<a href="/notifications">push notifications</a>
 			</li>
 		</ul>
 	</div>

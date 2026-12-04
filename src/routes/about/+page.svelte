@@ -53,8 +53,6 @@
 
     const supportedLocales = browser ? getSupportedLocales() : [];
 
-    console.log({disableNotableStreams, server: page.params.__c__disableNotableStreams, client: browser ? getCookie("disableNotableStreams") : undefined})
-
 </script>
 <svelte:window bind:scrollY/>
 <svelte:head>

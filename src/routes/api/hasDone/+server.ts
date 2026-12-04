@@ -45,7 +45,6 @@ export const GET = (async ({platform, url, locals, fetch}) => {
                 const responseGenerated = new Date(responseGeneratedRaw);
 
                 if(Date.now() - responseGenerated.getTime() < cache_time) {
-                    console.log("Responding with cached response! (hasDone)");
                     locals.addTiming({id: "cf-cache", duration: Date.now() - cacheStart});
                     return newResponse(cacheMatch, (headers) => {
                         headers.set("x-whenplane-cf-cached", "true");
@@ -63,11 +62,10 @@ export const GET = (async ({platform, url, locals, fetch}) => {
     const history = platform?.env?.HISTORY;
     if(!history) throw error(503, "History not available");
 
-    const alternateStartTimes = await fetch("/api/alternateStartTimes?v=" + version)
-      .then(r => r.json() as Promise<AlternateTimeRow[]>);
-
     let date = url.searchParams.get("date");
     if(!date) {
+        const alternateStartTimes = await fetch("/api/alternateStartTimes?v=" + version)
+          .then(r => r.json() as Promise<AlternateTimeRow[]>);
         date = getUTCDate(getClosestWan(undefined, alternateStartTimes))
     }
 

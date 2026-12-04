@@ -180,10 +180,13 @@ export const GET = (async ({platform, url, fetch}) => {
 
     // console.debug(5)
 
-    const alternateStartTimes = await fetch("/api/alternateStartTimes?v=" + version)
-      .then(r => r.json() as Promise<AlternateTimeRow[]>);
+    let alternateStartTimesPromise: Promise<AlternateTimeRow[]> | undefined;
+    const getAlternateStartTimes = () =>
+      alternateStartTimesPromise ??= fetch("/api/alternateStartTimes?v=" + version)
+        .then(r => r.json() as Promise<AlternateTimeRow[]>);
 
     if(!savedStartTime && started && isWAN) {
+        const alternateStartTimes = await getAlternateStartTimes();
         const closestWAN = getClosestWan(undefined, alternateStartTimes);
         const distance = Math.abs(Date.now() - closestWAN.getTime())
         // Only record preshow start time if we are within 7 hours of the closest wan
@@ -215,6 +218,7 @@ export const GET = (async ({platform, url, fetch}) => {
     // console.debug(6)
 
     if(!savedEndTime && !isLive && fastCache.lastFetchData?.data?.length != 0) {
+        const alternateStartTimes = await getAlternateStartTimes();
         const closestWAN = getClosestWan(undefined, alternateStartTimes);
         const distance = Date.now() - closestWAN.getTime()
         // Only record ending time if we are within 12 hours of the closest wan
@@ -311,7 +315,7 @@ export const GET = (async ({platform, url, fetch}) => {
             platform?.context?.waitUntil(stub.fetch("https://whenplane-notification-throttler/preshow_live?" + params.toString()))
             // console.debug(9.4)
         }
-    } else {
+    } else if(dev) {
         // console.debug(9.5)
         console.debug("Not sending preshow notification: ", isLive, isWAN, !!throttler, Date.now() - lastNotifSend > (12 * 60 * 60e3), !!twitchJSON?.data?.[0])
     }

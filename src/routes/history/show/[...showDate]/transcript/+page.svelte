@@ -4,7 +4,7 @@
   import { page } from "$app/state";
   import { browser } from "$app/environment";
   import { onMount } from "svelte";
-  import { getDateFormatLocale } from "$lib/prefUtils.ts";
+  import { formatDate, getDateFormatLocale } from "$lib/prefUtils.ts";
   import { Progress } from "@skeletonlabs/skeleton-svelte";
 
   let { data } = $props();
@@ -82,10 +82,11 @@
   const showEnd = data.metadata.showEnd ? new Date(data.metadata.showEnd) : data.metadata.showEnd;
 
   const showDate = getClosestWan(new Date(preShowStart ?? mainShowStart ?? showEnd ?? snippet?.publishedAt ?? data.name), data.alternateStartTimes);
+  const showDateLong = formatDate(showDate, {dateStyle: 'long'});
 </script>
 
 <svelte:head>
-  <title>Transcript of {data.metadata.title ?? ""}{data.metadata.title ? " - " : ""}WAN Show {showDate.toLocaleDateString(undefined, {dateStyle: 'long'})}</title>
+  <title>Transcript of {data.metadata.title ?? ""}{data.metadata.title ? " - " : ""}WAN Show {showDateLong}</title>
   <meta name="description" content="{truncateText(textOnly, 500)}">
   <link rel="canonical" href="https://whenplane.com{page.url.pathname}"/>
   {#if thumbnail}
@@ -111,7 +112,7 @@
 
 <div class="mx-auto limit mb-64">
   <div class="text-center">
-    <h1>{showDate.toLocaleDateString(undefined, {dateStyle: "long"})}</h1>
+    <h1>{showDateLong}</h1>
     {#if thumbnail}
       <br>
       <img class="thumbnail" src={thumbnail.url} alt={thumbnail.text ?? "Thumbnail for this show"} title={thumbnail.text ?? "Thumbnail for this show"}/>

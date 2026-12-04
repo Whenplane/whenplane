@@ -122,13 +122,6 @@ export const GET = (async ({url, fetch, locals, platform}) => {
       hasDoneTimestamp || Number.MAX_SAFE_INTEGER,
       response.floatplane.fetched || Number.MAX_SAFE_INTEGER
     )
-    console.log({lowestTimestamp/*, timestamps: {
-            twitch: response.twitch.timestamp || Number.MAX_SAFE_INTEGER,
-            youtube: response.youtube.time || Number.MAX_SAFE_INTEGER,
-            isThereWan: response.isThereWan.timestamp || Number.MAX_SAFE_INTEGER,
-            hasDone: hasDoneTimestamp || Number.MAX_SAFE_INTEGER,
-            floatplane: response.floatplane.fetched || Number.MAX_SAFE_INTEGER
-        }*/})
 
     if(Object.keys(response.floatplane).length > 2) {
         const thisWsMessage = makeWsMessage(response);

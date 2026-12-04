@@ -1,6 +1,7 @@
 <script lang="ts">
   import Search from "svelte-bootstrap-icons/lib/Search.svelte";
   import Bell from "svelte-bootstrap-icons/lib/Bell.svelte";
+  import Alarm from "svelte-bootstrap-icons/lib/Alarm.svelte";
   import ChatDots from "svelte-bootstrap-icons/lib/ChatDots.svelte";
   import Plug from "svelte-bootstrap-icons/lib/Plug.svelte";
   import Bag from "svelte-bootstrap-icons/lib/Bag.svelte";
@@ -19,6 +20,11 @@
       icon: Bell,
       name: "Push Notifications",
       href: "/notifications"
+    },
+    {
+      icon: Alarm,
+      name: "WAN Alarm",
+      href: "/alarm"
     },
     {
       icon: ChatDots,

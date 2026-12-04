@@ -17,7 +17,7 @@
 	import LargerLazyLoad from '$lib/LargerLazyLoad.svelte';
 	import { browser, dev } from '$app/environment';
 	import { onMount } from 'svelte';
-	import { getDateFormatLocale, getTimePreference } from '$lib/prefUtils.ts';
+	import { formatDate, formatTime, getDateFormatLocale, getTimePreference } from '$lib/prefUtils.ts';
 	import type { AlternateTimeRow } from '../../routes/api/alternateStartTimes/+server.ts';
 	import { typed } from '$lib';
 	import type { HistoricalEntry } from "$lib/utils.ts";
@@ -65,6 +65,7 @@
 		new Date(preShowStart ?? mainShowStart ?? showEnd ?? snippet?.publishedAt),
 		alternateStartTimes
 	);
+	const dateLocale = getDateFormatLocale();
 
 	const preShowLength =
 		preShowStart && mainShowStart
@@ -157,7 +158,7 @@
 			</div>
 		{/if}
 		<h3 class="mb-0!">
-			{showDate.toLocaleDateString(getDateFormatLocale())}
+			{formatDate(showDate, undefined, dateLocale)}
 		</h3>
 		{#if !(withThumbnail && thumbnail) && show.metadata?.isCurrentlyLive}
 			<div class="inline-block absolute top-3 right-3">
@@ -177,7 +178,7 @@
 			<h4>Pre Show</h4>
 			<span class="time">
 			{#if preShowStart}
-				{preShowStart.toLocaleTimeString(undefined, {
+				{formatTime(preShowStart, {
 					timeStyle: 'short',
 					hour12: getTimePreference()
 				})}
@@ -188,7 +189,7 @@
 			-
 			<span class="time">
 			{#if mainShowStart}
-				{mainShowStart.toLocaleTimeString(undefined, {
+				{formatTime(mainShowStart, {
 					timeStyle: 'short',
 					hour12: getTimePreference()
 				})}
@@ -207,7 +208,7 @@
 			<h4>Main Show</h4>
 			<span class="time">
 			{#if mainShowStart}
-				{mainShowStart.toLocaleTimeString(undefined, {
+				{formatTime(mainShowStart, {
 					timeStyle: 'short',
 					hour12: getTimePreference()
 				})}
@@ -218,7 +219,7 @@
 			-
 			<span class="time">
 			{#if showEnd}
-				{showEnd.toLocaleTimeString(undefined, { timeStyle: 'short', hour12: getTimePreference() })}
+				{formatTime(showEnd, { timeStyle: 'short', hour12: getTimePreference() })}
 			{:else}
 				<span class="opacity-50"> N/A </span>
 			{/if}

@@ -21,6 +21,7 @@ export const load = (async ({platform, params, parent}) => {
 
   const types = {message: 0, reply: 1};
   const positions = {TOP: 0, BOTTOM: 1}
+  const inProgress = show.status === "inprogress";
 
   const messages = (await retryD1(() =>
     db.prepare("select floor(timestamp) as timestamp,type,name,text,jobId from merch_messages_v2 where show = ? order by timestamp ASC")
@@ -30,12 +31,10 @@ export const load = (async ({platform, params, parent}) => {
   ))
     .map(m => ({
       t: m.timestamp,
-      ...m,
-      timestamp: undefined,
-      jobId: undefined,
-      job: (show.status === "inprogress" && m.jobId && m.jobId.split("_")[0]?.substring(2)) || undefined,
       type: types[m.type] ?? m.type,
-      position: undefined,
+      name: m.name,
+      text: m.text,
+      job: (inProgress && m.jobId && m.jobId.split("_")[0]?.substring(2)) || undefined,
       pos: positions[m.position] ?? m.position
     } as unknown as MMV2CondensedTableRow));
 

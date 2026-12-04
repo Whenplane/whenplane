@@ -20,7 +20,7 @@
 	import NotablePersonLive from "$lib/NotablePersonLive.svelte";
 	import { getCookie } from "$lib/cookieUtils.ts";
 	import Socket from "$lib/Socket.svelte";
-	import { getDateFormatLocale, getTimePreference } from "$lib/prefUtils.ts";
+	import { formatDate, formatTime, getDateFormatLocale, getTimePreference } from "$lib/prefUtils.ts";
 	import CurrentTitle from "$lib/CurrentTitle.svelte";
 	import ChevronDown from "svelte-bootstrap-icons/lib/ChevronDown.svelte";
 	import {slide} from "svelte/transition";
@@ -260,12 +260,11 @@
 				{/if}
 
 				{#if !isAfterStartTime && !data.isMainShow}
+					{@const nextWan = getNextWAN(undefined, undefined, data.alternateStartTimes)}
 					Next WAN:
-					{getNextWAN(undefined, undefined, data.alternateStartTimes)
-						.toLocaleDateString(getDateFormatLocale(), {timeZone: page.params.__timezone, dateStyle: "long"})}
+					{formatDate(nextWan, {timeZone: page.params.__timezone, dateStyle: "long"}, getDateFormatLocale())}
 					at
-					{getNextWAN(undefined, undefined, data.alternateStartTimes)
-						.toLocaleTimeString(undefined, {hour12: getTimePreference(), timeZone: page.params.__timezone, timeStyle: "short"})}
+					{formatTime(nextWan, {hour12: getTimePreference(), timeZone: page.params.__timezone, timeStyle: "short"})}
 				{:else if isLate}
 					It usually <i>actually</i> starts roughly 1 or 2 hours late.
 				{:else if (data.isMainShow && data.mainShowStarted) || data.isPreShow}
@@ -277,7 +276,7 @@
 						Started
 					{/if}
 					at
-					{new Date(data.mainShowStarted ?? data.preShowStarted ?? data.liveStatus.floatplane.started).toLocaleTimeString(undefined, {hour12: getTimePreference(), timeZone: page.params.__timezone})}
+					{formatTime(new Date(data.mainShowStarted ?? data.preShowStarted ?? data.liveStatus.floatplane.started), {hour12: getTimePreference(), timeZone: page.params.__timezone})}
 				{/if}
 			</div>
 		</div>

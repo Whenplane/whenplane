@@ -11,7 +11,7 @@
     import SubTopics from "$lib/subcomponents/SubTopics.svelte";
     import { fade } from "svelte/transition";
 
-    import { getDateFormatLocale } from "$lib/prefUtils.ts";
+    import { formatDate, getDateFormatLocale } from "$lib/prefUtils.ts";
     import { truncateText } from "$lib/utils.js";
     import { getCookie, setCookie } from "$lib/cookieUtils.ts";
     import Switch from "$lib/replacements/Switch.svelte";
@@ -32,6 +32,7 @@
     const showEnd = data.metadata.showEnd ? new Date(data.metadata.showEnd) : data.metadata.showEnd;
 
     const showDate = getClosestWan(new Date(preShowStart ?? mainShowStart ?? showEnd ?? snippet?.publishedAt ?? data.name), data.alternateStartTimes);
+    const showDateLong = formatDate(showDate, {dateStyle: 'long'});
 
     const backHash =  `?to=${showDate.getUTCFullYear()}#` + data.name;
 
@@ -60,13 +61,13 @@
     });
 
 
-    let description = $derived("WAN show from " + showDate.toLocaleDateString(undefined, {dateStyle: 'long'}) +
+    let description = $derived("WAN show from " + showDateLong +
       (data.metadata.title ? " titled '" + truncateText(data.metadata.title.trim(), 65) + "'" : "") + ". " +
       (onTimeString ? 'It was ' + onTimeString.trim() : '') +
       ((mainShowStart instanceof Date && showEnd instanceof Date) || data.metadata.mainShowLength ? (onTimeString ? ", and" : "It") + " was live for " + timeString(data.metadata.mainShowLength ?? (showEnd?.getTime() - mainShowStart?.getTime()))?.trim() + "." : "."));
 </script>
 <svelte:head>
-    <title>{data.metadata.title ?? ""}{data.metadata.title ? " - " : ""} {showDate.toLocaleDateString(undefined, {dateStyle: 'long'})}</title>
+    <title>{data.metadata.title ?? ""}{data.metadata.title ? " - " : ""} {showDateLong}</title>
     <meta name="description" content={(description.length < 110 ? "The " : "") + description}>
     {#if thumbnail}
         <meta property="og:image" content={thumbnail.url}>
@@ -93,7 +94,7 @@
 </ol>
 
 <div class="text-center limit mx-auto big-wrapper mb-96 px-2">
-    <h1>{showDate.toLocaleDateString(undefined, {dateStyle: "long"})}</h1>
+    <h1>{showDateLong}</h1>
     {#if thumbnail}
         <br>
         <img class="thumbnail" src={thumbnail.url} alt={thumbnail.text ?? "Thumbnail for this show"} title={thumbnail.text ?? "Thumbnail for this show"}/>

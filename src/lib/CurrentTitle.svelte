@@ -3,6 +3,7 @@
 
 	import type { AggregateResponse } from '../routes/api/(live-statuses)/aggregate/+server.ts';
 	import { getClosestWan, isLargeNearWan } from '$lib/timeUtils.ts';
+	import { formatDate } from '$lib/prefUtils.ts';
 	import { slide } from 'svelte/transition';
 	import { page } from '$app/state';
 	import { typed } from '$lib';
@@ -12,8 +13,7 @@
 	let isCurrent = $derived(
 		isLargeNearWan() &&
 			liveStatus?.floatplane?.title?.includes(
-				getClosestWan(undefined, page.data.alternateStartTimes)
-					.toLocaleDateString(undefined, { dateStyle: 'long' })
+				formatDate(getClosestWan(undefined, page.data.alternateStartTimes), { dateStyle: 'long' })
 			) &&
 			!liveStatus.floatplane.title.includes('Hello Floatplane')
 	);

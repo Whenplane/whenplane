@@ -29,11 +29,7 @@ export const load = (async ({platform, fetch}) => {
     thumbnailPromises.push([show.showId, (async () => {
       if(typeof years[year] === "undefined") {
         years[year] = fetch("/api/history/year/" + year)
-          .then(async (r) => {
-            const j = await r.json();
-            console.debug(`Got ${j.length} shows for ${year}`);
-            return j;
-          })
+          .then(r => r.json())
       }
       const yearList = await years[year];
 
@@ -51,18 +47,17 @@ export const load = (async ({platform, fetch}) => {
     })()])
     if(show.messageCount !== null && show.replyCount !== null) continue;
     if(show.status !== "complete") continue;
-    console.log("Adding message count for", show)
     countingPromises.push((async () => {
 
-      const allMessages = await retryD1(() =>
-        db.prepare("select id,type from merch_messages_v2 where show=?")
+      const counts = await retryD1(() =>
+        db.prepare("select type, count(*) as count from merch_messages_v2 where show=? group by type")
           .bind(show.showId)
-          .all<{id: string, type: "message" | "reply"}>()
+          .all<{type: "message" | "reply", count: number}>()
           .then(r => r.results)
       );
 
-      const messageCount = allMessages.filter(m => m.type === "message").length;
-      const replyCount = allMessages.filter(m => m.type === "reply").length;
+      const messageCount = counts.find(c => c.type === "message")?.count ?? 0;
+      const replyCount = counts.find(c => c.type === "reply")?.count ?? 0;
 
       platform?.context?.waitUntil(
         retryD1(() =>
@@ -72,19 +67,18 @@ export const load = (async ({platform, fetch}) => {
         )
       )
 
-      return [show.showId, messageCount, replyCount];
+      return [show.showId, messageCount, replyCount] as [string, number, number];
 
     })());
   }
+  const showById = new Map(shows.map(show => [show.showId, show]));
   await Promise.all(countingPromises).then(entries => {
-    entries.forEach(entry => {
-      if(entry[1] == null) return;
-      for (let i = 0; i < shows.length; i++) {
-        if(shows[i].showId !== entry[0]) continue;
-        shows[i].messageCount = entry[1];
-        shows[i].replyCount = entry[2];
-      }
-    })
+    for(const [showId, messageCount, replyCount] of entries) {
+      const show = showById.get(showId);
+      if(!show) continue;
+      show.messageCount = messageCount;
+      show.replyCount = replyCount;
+    }
   });
 
   // wait for the first 10 shows to finish fetching its thumbnail before we send the response

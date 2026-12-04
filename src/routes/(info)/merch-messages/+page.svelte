@@ -3,6 +3,7 @@
 	import ClockHistory from "svelte-bootstrap-icons/lib/ClockHistory.svelte";
   import { commas, type YoutubeThumbnails } from "$lib/utils.ts";
   import { getClosestWan } from "$lib/timeUtils.ts";
+  import { formatDate } from "$lib/prefUtils.ts";
   import { dev } from "$app/environment";
 
   let { data } = $props();
@@ -84,7 +85,7 @@
         <span class="font-bold text-lg">
           {show.title}
         </span><br>
-        WAN Show {showDate.toLocaleDateString(undefined, {dateStyle: "long"})}<br>
+        WAN Show {formatDate(showDate, {dateStyle: "long"})}<br>
         <span class="text-sm" style="line-height: 0.25em;">
           {#if show.messageCount}
             {commas(show.messageCount)} messages

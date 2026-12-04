@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
-	import { getTimePreference } from '$lib/prefUtils';
+	import { formatTime, getTimePreference } from '$lib/prefUtils';
 	import { typed } from '$lib';
 	import {popup} from "$lib/replacements/popup.ts";
 
@@ -23,7 +23,7 @@
 	});
 
 	function updateTimeString() {
-		timeString = new Date().toLocaleTimeString(undefined, {
+		timeString = formatTime(new Date(), {
 			timeZone: "Etc/GMT+7",
 			timeStyle: "short",
 			hour12: getTimePreference()

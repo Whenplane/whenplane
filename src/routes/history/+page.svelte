@@ -22,8 +22,6 @@
 
     let { data } = $props();
 
-    console.debug({data})
-
     let shows = $state(data.history.shows);
 
     let nextYear = $state(data.history.lowestYear - 1);

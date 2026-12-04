@@ -7,7 +7,6 @@ import {
     type YoutubeSnippet,
     newResponse
 } from "$lib/utils.ts";
-import {history as historicalShows} from "$lib/history/oldHistory";
 import type { KVNamespace, KVNamespaceListResult } from "@cloudflare/workers-types";
 import { dev } from "$app/environment";
 import { isNearWan } from "$lib/timeUtils.ts";
@@ -34,13 +33,29 @@ export const GET = (async ({platform, params, locals, fetch}) => {
     if(!yearRaw) throw error(400, "Need a year!");
     const years = yearRaw.split(",");
 
+    const now = Date.now();
+    const isCurrentYear = years.includes(new Date(now).getUTCFullYear()+"");
+    const cached = cache[yearRaw];
+    const fetchDistance = now - (cached?.lastFetch ?? 0);
 
-    const isCurrentYear = years.includes(new Date().getUTCFullYear()+"");
-    const cache_time = isCurrentYear ? (isNearWan() && await hasDone(fetch) ? CURRENT_YEAR_NEAR_CACHE : CURRENT_YEAR_CACHE) : OTHER_CACHE;
-
-    const fetchDistance = Date.now() - (cache[yearRaw]?.lastFetch ?? 0);
-    if(fetchDistance < cache_time) {
-        return json(cache[yearRaw].lastData, {
+    // The current year's data is either cached for 24h, or 60s while near wan time
+    // once the show is done. Avoid the extra hasDone request whenever we can already
+    // tell (from the cache age / time of week) that the cached data is still valid.
+    let cache_time = isCurrentYear ? CURRENT_YEAR_CACHE : OTHER_CACHE;
+    if(cached && fetchDistance < CURRENT_YEAR_NEAR_CACHE) {
+        return json(cached.lastData, {
+            headers: {
+                "x-cached": "true",
+                "x-cache": "mem",
+                "x-fetch-distance": fetchDistance + ""
+            }
+        });
+    }
+    if(isCurrentYear && isNearWan() && await hasDone(fetch)) {
+        cache_time = CURRENT_YEAR_NEAR_CACHE;
+    }
+    if(cached && fetchDistance < cache_time) {
+        return json(cached.lastData, {
             headers: {
                 "x-cached": "true",
                 "x-cache": "mem",
@@ -75,9 +90,13 @@ export const GET = (async ({platform, params, locals, fetch}) => {
         cache[yearRaw].lastFetch = Date.now();
     }
 
+    let historicalShows: HistoricalEntry[] | undefined;
+    if(years.some(year => Number(year) <= 2023)) {
+        historicalShows = (await import("$lib/history/oldHistory")).history;
+    }
 
 
-    const keyNames: string[] = []
+    const keyNames: Set<string> = new Set()
 
     const keyPromises: Promise<HistoricalEntry & {metadata: {isCurrentlyLive?: boolean}}>[] = [];
 
@@ -107,15 +126,15 @@ export const GET = (async ({platform, params, locals, fetch}) => {
                 lists++;
 
                 for(const k of list.keys) {
-                    keyNames.push(k.name);
+                    keyNames.add(k.name);
                 }
 
                 for (const k of list.keys) {
                     if(k.name.includes(":")) {
                         const parts = k.name.split(":");
-                        if(keyNames.includes(parts[0])) continue;
+                        if(keyNames.has(parts[0])) continue;
 
-                        keyNames.push(parts[0]);
+                        keyNames.add(parts[0]);
                         keyPromises.push((async () => {
                             const start = Date.now();
                             const preStart = history.get(parts[0] + ":preShowStart", {cacheTtl}).then(r => r ?? "");
@@ -178,11 +197,11 @@ export const GET = (async ({platform, params, locals, fetch}) => {
                 cursor = list.cursor;
             }
 
-            if(Number(year) <= 2023) {
+            if(historicalShows && Number(year) <= 2023) {
                 for (const historicalShow of historicalShows) {
                     if(!historicalShow.name.startsWith(year)) continue;
-                    if(keyNames.includes(historicalShow.name)) continue;
-                    keyNames.push(historicalShow.name);
+                    if(keyNames.has(historicalShow.name)) continue;
+                    keyNames.add(historicalShow.name);
                     keyPromises.push(Promise.resolve(historicalShow));
                 }
             }
@@ -197,9 +216,23 @@ export const GET = (async ({platform, params, locals, fetch}) => {
 
     locals.addTiming({id: "afterLoop", duration: Date.now() - afterLoopStart});
 
+    // Cache the parsed dates so the sort doesn't re-parse the same names on every comparison
+    const sortTimes = new Map<string, number>();
     keys = keys
-      .sort((a, b) => new Date(b.name).getTime() - new Date(a.name).getTime())
-      .filter(k => k.value?.preShowStart || k.value?.mainShowStart || k.metadata?.preShowStart || k.metadata?.mainShowStart);
+      .filter(k => k.value?.preShowStart || k.value?.mainShowStart || k.metadata?.preShowStart || k.metadata?.mainShowStart)
+      .sort((a, b) => {
+          let aTime = sortTimes.get(a.name);
+          if(aTime === undefined) {
+              aTime = new Date(a.name).getTime();
+              sortTimes.set(a.name, aTime);
+          }
+          let bTime = sortTimes.get(b.name);
+          if(bTime === undefined) {
+              bTime = new Date(b.name).getTime();
+              sortTimes.set(b.name, bTime);
+          }
+          return bTime - aTime;
+      });
 
     locals.addTiming({id: "total", duration: Date.now() - start});
 

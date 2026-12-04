@@ -81,8 +81,14 @@ export const handle: Handle = async ({ event, resolve }) => {
 
 
     let id = event.cookies.get("id");
-    // dont set id on root or live status frame, to make sure they are cachable more often
-    if(!id && event.url.pathname !== "/" && event.url.pathname !== "/floatplane/liveStatusFrame") {
+    // dont set id on pages that are cached heavily, to make sure they are cachable more often
+    const pathname = event.url.pathname;
+    const skipId = pathname === "/"
+      || pathname === "/floatplane/liveStatusFrame"
+      || pathname === "/about"
+      || pathname === "/merch-messages"
+      || (pathname.includes("/changeImage/") && pathname.endsWith("/page"));
+    if(!id && !skipId) {
         id = crypto.randomUUID();
         const expires = new Date();
         expires.setUTCFullYear(expires.getUTCFullYear() + 1);
@@ -212,8 +218,6 @@ export const handle: Handle = async ({ event, resolve }) => {
     if(timings.length > 0) {
         const timingStrings: string[] = [];
 
-        if(!dev) console.debug({ timings })
-
         for (const timing of timings) {
             if(timing.description) {
                 timingStrings.push(
@@ -269,8 +273,24 @@ export const handle: Handle = async ({ event, resolve }) => {
     if(event.url.pathname.startsWith("/history/show/") && event.url.pathname.endsWith("/transcript")) {
         response.headers.set("Cache-Control", `public, max-age=${response.status === 404 ? 30 : 90 * 24 * 60 * 60}`);
     }
+    if(event.url.pathname.startsWith("/history/show/") && event.url.pathname.split("/").filter(Boolean).length === 5) {
+        // the main show page (not a sub-page like /frame, /merch-messages, /transcript)
+        const show = event.params.showDate ? new Date(event.params.showDate).getTime() : NaN;
+        const isRecent = Number.isNaN(show) || Date.now() - show < 48 * 60 * 60e3;
+        response.headers.set("Cache-Control", `public, max-age=${isRecent || isNearWan() ? 60 : 12 * 60 * 60}`);
+    }
     if(event.url.pathname === "/history") {
         response.headers.set("Cache-Control", `public, max-age=${isLargeNearWan() ? 30 : 60 * 60}`);
+    }
+    if(event.url.pathname === "/about") {
+        response.headers.set("Cache-Control", `public, max-age=${24 * 60 * 60}`);
+    }
+    if(event.url.pathname === "/merch-messages") {
+        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 60 : 60 * 60}`);
+    }
+    if(event.url.pathname.includes("/changeImage/") && event.url.pathname.endsWith("/page")) {
+        // Change history rows are immutable, so the rendered diff never changes for a given timestamp.
+        response.headers.set("Cache-Control", `public, max-age=${30 * 24 * 60 * 60}, immutable`);
     }
 
     return response;

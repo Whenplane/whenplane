@@ -93,10 +93,9 @@ export const GET = (async ({platform, locals, url, fetch}) => {
         .then(r => r.json()) as DOResponse;
     locals.addTiming({id: 'doFetch', duration: Date.now() - doStart})
 
-    const alternateStartTimes = await fetch("/api/alternateStartTimes?v=" + version)
-      .then(r => r.json() as Promise<AlternateTimeRow[]>);
-
     if(!savedStartTime && isWAN && (started || !savedMeta)) {
+        const alternateStartTimes = await fetch("/api/alternateStartTimes?v=" + version)
+          .then(r => r.json() as Promise<AlternateTimeRow[]>);
         const closestWAN = getClosestWan(undefined, alternateStartTimes);
         const distance = Math.abs(Date.now() - closestWAN.getTime())
         // Only record show start time if we are within 7 hours of the closest wan

@@ -24,7 +24,6 @@ export function getNextWANLuxon(now = new Date(), buffer = true, alternateTimes?
     if (buffer) {
         if (typeof hasDone != 'undefined') {
             shouldStay = !hasDone;
-            console.debug({hasDone, shouldStay})
         } else {
             shouldStay = now.getTime() - wanDate.toJSDate().getTime() > 5 * 60 * 60 * 1e3;
         }
@@ -143,7 +142,6 @@ function getLooseWAN(now = new Date()) {
 export function fixOffset(date: DateTime) {
     // On March 8th, 2026, BC went to permanent DST, but it might take a while for all devices to update. This just makes sure its correct.
     if(isWrongOffset(date)) {
-        console.warn("Fixing incorrect DST offset!", date.offset, date);
         return date.setZone("UTC-7", {keepLocalTime: true});
     }
     return date;

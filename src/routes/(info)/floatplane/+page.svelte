@@ -1,6 +1,4 @@
 <script lang="ts">
-  import { run } from 'svelte/legacy';
-
   import sanitizeHtml from "sanitize-html";
   import { newsSanitizeSettings } from "$lib/news/news";
   import { onMount } from "svelte";
@@ -20,9 +18,6 @@
   let descriptionChangedDate = $derived(new Date(data.floatplane?.descriptionFirstSeen));
   let liveStatusChangedDate = $derived(new Date(data.floatplane?.started ?? data.floatplane?.lastLive))
   let initialLiveStatusChangedDate = new Date(data.floatplane?.started ?? data.floatplane?.lastLive)
-  run(() => {
-    console.debug({data})
-  });
 
   let lastInvalidate = $state(0);
 

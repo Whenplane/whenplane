@@ -104,8 +104,8 @@
 		{/if}
 	</div>
 	<div class="mm-img">
-		<a href={mounted ? imageUrl : undefined} aria-label={i < 10 || mounted ? "View Message Screenshot" : undefined}>
-			{#key message}
+		{#if i < 100 || mounted}
+			<a href={mounted ? imageUrl : undefined} aria-label={i < 10 || mounted ? "View Message Screenshot" : undefined}>
 				<img
 					src={imageUrl}
 					width="1000"
@@ -114,8 +114,8 @@
 					alt={i < 100 || mounted ? "" : undefined}
 					aria-hidden={i < 50 || mounted ? "true" : undefined}
 				/>
-			{/key}
-		</a>
+			</a>
+		{/if}
 	</div>
 </div>
 

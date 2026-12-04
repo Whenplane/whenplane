@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getClosestWan, getTimeUntil } from "$lib/timeUtils.ts";
   import { commas, type MMJobData } from "$lib/utils.ts";
-  import { getDateFormatLocale } from "$lib/prefUtils.ts";
+  import { formatDate, getDateFormatLocale } from "$lib/prefUtils.ts";
   import { page } from "$app/state";
   import MerchMessage from "./components/MerchMessage.svelte";
   import Incomplete from "$lib/merch-messages/Incomplete.svelte";
@@ -48,6 +48,7 @@
   const showEnd = data.metadata.showEnd ? new Date(data.metadata.showEnd) : data.metadata.showEnd;
 
   const showDate = getClosestWan(new Date(preShowStart ?? mainShowStart ?? showEnd ?? snippet?.publishedAt ?? data.name), data.alternateStartTimes);
+  const showDateLong = formatDate(showDate, {dateStyle: 'long'});
 
   const preShowLength = preShowStart && mainShowStart ?
     getTimeUntil(mainShowStart as Date, (preShowStart as Date).getTime()).distance :
@@ -61,7 +62,7 @@
 </script>
 
 <svelte:head>
-  <title>Merch Messages from {data.metadata.title ?? ""}{data.metadata.title ? " - " : ""}WAN Show {showDate.toLocaleDateString(undefined, {dateStyle: 'long'})} - Whenplane</title>
+  <title>Merch Messages from {data.metadata.title ?? ""}{data.metadata.title ? " - " : ""}WAN Show {showDateLong} - Whenplane</title>
   <meta name="description" content="Whenplane found {commas(data.mmShow.messageCount)} merch messages and {commas(data.mmShow.replyCount)} replies from this show.">
   <link rel="canonical" href="https://whenplane.com{page.url.pathname}"/>
   {#if thumbnail}
@@ -93,7 +94,7 @@
 
 <div class="limit mx-auto px-2">
   <h1>{data.mmShow.title}</h1>
-  WAN Show {showDate.toLocaleDateString(undefined, {dateStyle: 'long'})}
+  WAN Show {showDateLong}
   <br>
   <br>
   <br>

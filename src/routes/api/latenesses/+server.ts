@@ -37,7 +37,6 @@ export const GET = (async ({platform, url}) => {
       const responseGenerated = new Date(responseGeneratedRaw);
 
       if(Date.now() - responseGenerated.getTime() < cache_time) {
-        console.log("Responding with cached response! (latenesses)")
         return newResponse(cacheMatch, (headers) => {
           headers.set("x-whenplane-cf-cached", "true");
           return headers;

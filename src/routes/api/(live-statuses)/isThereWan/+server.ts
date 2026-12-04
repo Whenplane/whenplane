@@ -55,7 +55,6 @@ export const GET = (async ({platform, locals, url}) => {
       const responseGenerated = new Date(responseGeneratedRaw);
 
       if(Date.now() - responseGenerated.getTime() < cache_time) {
-        console.log("Responding with cached response! (is-there-wan)");
         locals.addTiming({id: "cf-cache", duration: Date.now() - cacheStart})
         return newResponse(cacheMatch, (headers) => {
           headers.set("x-whenplane-cf-cached", "true");

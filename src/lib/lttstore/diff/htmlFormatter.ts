@@ -10,30 +10,38 @@ function cleanText(text: string): string {
   return text.replace(/\s+/g, " ");
 }
 
+// formatNodeRelative calls serializeInline for every element. Without caching, that
+// re-serializes each subtree once per ancestor (O(n^2) for nested HTML). Cache by node.
+const inlineCache = new WeakMap<AnyNode, string>();
 /**
  * Returns a completely flat, unformatted HTML representation of a node and its children.
  * This is used to "dry run" the length check.
  */
 function serializeInline(node: AnyNode): string {
+  const cached = inlineCache.get(node);
+  if (cached !== undefined) return cached;
+
+  let result = "";
   if (node.type === "text") {
-    return cleanText((node as Text).data);
-  }
-  if (node.type === "tag" || node.type === "script" || node.type === "style") {
+    result = cleanText((node as Text).data);
+  } else if (node.type === "tag" || node.type === "script" || node.type === "style") {
     const el = node as Element;
     const attrs = Object.entries(el.attribs)
       .map(([k, v]) => ` ${k}="${v}"`)
       .join("");
 
     if (VOID_TAGS.has(el.name.toLowerCase())) {
-      return `<${el.name}${attrs}>`;
+      result = `<${el.name}${attrs}>`;
+    } else {
+      const open = `<${el.name}${attrs}>`;
+      const close = `</${el.name}>`;
+      const children = el.children.map(serializeInline).join("");
+      result = `${open}${children}${close}`;
     }
-
-    const open = `<${el.name}${attrs}>`;
-    const close = `</${el.name}>`;
-    const children = el.children.map(serializeInline).join("");
-    return `${open}${children}${close}`;
   }
-  return "";
+
+  inlineCache.set(node, result);
+  return result;
 }
 
 function formatNodeRelative(

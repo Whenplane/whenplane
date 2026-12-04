@@ -11,7 +11,6 @@ export const load: LayoutServerLoad = async ({platform, params, url, fetch}) => 
     const afterId = url.pathname.split(params.showDate)[1];
     if(date) {
       const searchParams = url.searchParams.size > 0 ? "?" + url.searchParams : ""
-      console.log({searchParams})
       throw redirect(301, "/history/show/" + date + afterId + searchParams + (url.searchParams.get("hash") ?? ""));
     }
   }

@@ -23,12 +23,21 @@ export const GET = (async ({platform, params, url}) => {
       .then(r => r.results)
   );
 
-  let maxDeep = 0;
+  // Index children by parent once, instead of filtering the whole list for every row (O(n^2) -> O(n))
+  const childrenByParent = new Map<string, TimestampsDbRow[]>();
+  for (const t of timestamps) {
+    if(t.parent === null) continue;
+    const siblings = childrenByParent.get(t.parent);
+    if(siblings) {
+      siblings.push(t);
+    } else {
+      childrenByParent.set(t.parent, [t]);
+    }
+  }
+
   function recurseChildren(row: TimestampsDbRow, deep = 0) {
     const timestamp = translate(row);
-    if(deep < 50) timestamp.subTimestamps = timestamps.filter(t => t.parent === row.id).map(s => recurseChildren(s, deep + 1));
-    if(maxDeep < deep) maxDeep = deep;
-
+    if(deep < 50) timestamp.subTimestamps = (childrenByParent.get(row.id) ?? []).map(s => recurseChildren(s, deep + 1));
     return timestamp;
   }
 
@@ -36,8 +45,6 @@ export const GET = (async ({platform, params, url}) => {
 
   const parents = timestamps.filter(t => t.parent === null);
   parsedTimestamps.push(...parents.map(recurseChildren));
-
-  console.log({maxDeep})
 
   return json(parsedTimestamps);
 

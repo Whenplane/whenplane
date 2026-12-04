@@ -5,7 +5,7 @@
 	import { onMount } from 'svelte';
 	import { page } from '$app/state';
 	import { timeString } from '$lib/timeUtils';
-	import { getDateFormatLocale, getTimePreference } from '$lib/prefUtils.ts';
+	import { formatDate, formatTime, getDateFormatLocale, getTimePreference } from '$lib/prefUtils.ts';
 	import { typed } from '$lib';
 
 	let { data = typed<any>() } = $props();
@@ -90,9 +90,9 @@
 						(scheduled:
 						<span
 							class="inline-block min-w-16.25"
-							title="Scheduled for {scheduled.toLocaleDateString(getDateFormatLocale(), {
+							title="Scheduled for {formatDate(scheduled, {
 								dateStyle: 'medium'
-							})}, {scheduled.toLocaleTimeString(undefined, {
+							}, getDateFormatLocale())}, {formatTime(scheduled, {
 								timeStyle: 'short',
 								hour12: getTimePreference()
 							})}"

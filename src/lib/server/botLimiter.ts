@@ -42,6 +42,13 @@ const bots = {
 const CRAWL_DELAY = 60e3;
 const SAME_URL_CRAWL_DELAY = 30 * 60e3;
 
+// Hoisted so we don't rebuild this array on every request
+const botEntries = Object.entries(bots);
+const asnBotEntry = botEntries.find(([key]) => key.startsWith("asn:"));
+const asnBots = asnBotEntry
+  ? new Set(asnBotEntry[0].substring("asn:".length).split(",").map(Number))
+  : undefined;
+
 export async function limitBots(event: RequestEvent) {
   // check host header, because if its missing then its an internal request and should be allowed
   if(!event.request.headers.get("host")) return;
@@ -55,11 +62,11 @@ export async function limitBots(event: RequestEvent) {
       .run();
   }
   const ua = event.request.headers.get("user-agent");
-  const urlStr = event.url.toString();
 
   if(!ua) throw error(400, "User agent is required! If you are a bot, make sure to include either a link to contact info, or directly include contact info in the user-agent, so that I can contact you if your bot is misbehaving, instead of me just blocking you.");
 
   async function limit(bot: string) {
+    const urlStr = event.url.toString();
     if(lastLocalBotRequest[bot] === undefined) {
       lastLocalBotRequest[bot] = { lastRequest: 0 };
     } else {
@@ -113,22 +120,15 @@ export async function limitBots(event: RequestEvent) {
     }
   }
   const asn: number | undefined = event.platform?.cf?.asn;
-  for (const [c, bot] of Object.entries(bots)) {
-    if(c.startsWith("asn:")) {
-      if(asn) {
-        const list = c.substring("asn:".length)
-          .split(",")
-          .map(asn => Number(asn));
-
-        if(list.includes(asn)) {
-          await limit(bot);
-          break;
-        }
-      }
-    } else if(ua?.includes(c)) {
+  for (const [c, bot] of botEntries) {
+    if(c.startsWith("asn:")) continue;
+    if(ua.includes(c)) {
       await limit(bot);
-      break;
+      return;
     }
+  }
+  if(asn && asnBots?.has(asn) && asnBotEntry) {
+    await limit(asnBotEntry[1]);
   }
 
 }
