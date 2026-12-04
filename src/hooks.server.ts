@@ -88,7 +88,7 @@ export const handle: Handle = async ({ event, resolve }) => {
       || pathname === "/about"
       || pathname === "/merch-messages"
       || (pathname.includes("/changeImage/") && pathname.endsWith("/page"));
-    if(!id && !skipId) {
+    if(!id && (event.request.method !== "GET" || !skipId)) {
         id = crypto.randomUUID();
         const expires = new Date();
         expires.setUTCFullYear(expires.getUTCFullYear() + 1);
@@ -129,7 +129,7 @@ export const handle: Handle = async ({ event, resolve }) => {
         }
     }
 
-    event.locals.id = id;
+    if(id) event.locals.id = id;
 
     const timings: TimingEntry[] = [];
 
