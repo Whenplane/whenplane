@@ -75,11 +75,11 @@ export async function limitBots(event: RequestEvent) {
   if(!ua) throw error(400, "User agent is required! If you are a bot, make sure to include either a link to contact info, or directly include contact info in the user-agent, so that I can contact you if your bot is misbehaving, instead of me just blocking you.");
 
   async function limit(bot: string) {
-    const urlStr = () => {
+    const urlStr = (() => {
       const parts = event.url.toString().split(event.url.host);
       parts.shift();
       return parts.join(event.url.host);
-    };
+    })();
     if(lastLocalBotRequest[bot] === undefined) {
       lastLocalBotRequest[bot] = { lastRequest: 0 };
     } else {
