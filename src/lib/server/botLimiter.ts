@@ -42,12 +42,21 @@ const bots = {
 const CRAWL_DELAY = 60e3;
 const SAME_URL_CRAWL_DELAY = 30 * 60e3;
 
-// Hoisted so we don't rebuild this array on every request
-const botEntries = Object.entries(bots);
-const asnBotEntry = botEntries.find(([key]) => key.startsWith("asn:"));
-const asnBots = asnBotEntry
-  ? new Set(asnBotEntry[0].substring("asn:".length).split(",").map(Number))
-  : undefined;
+// Hoisted so we don't re-parse/rebuild these on every request.
+type ParsedBotEntry =
+  | { type: "ua", match: string, bot: string }
+  | { type: "asn", asns: Set<number>, bot: string };
+
+const botEntries: ParsedBotEntry[] = Object.entries(bots).map(([key, bot]) => {
+  if(key.startsWith("asn:")) {
+    return {
+      type: "asn",
+      asns: new Set(key.substring("asn:".length).split(",").map(Number)),
+      bot
+    };
+  }
+  return { type: "ua", match: key, bot };
+});
 
 export async function limitBots(event: RequestEvent) {
   // check host header, because if its missing then its an internal request and should be allowed
@@ -120,15 +129,16 @@ export async function limitBots(event: RequestEvent) {
     }
   }
   const asn: number | undefined = event.platform?.cf?.asn;
-  for (const [c, bot] of botEntries) {
-    if(c.startsWith("asn:")) continue;
-    if(ua.includes(c)) {
-      await limit(bot);
+  for (const entry of botEntries) {
+    if(entry.type === "ua") {
+      if(ua.includes(entry.match)) {
+        await limit(entry.bot);
+        return;
+      }
+    } else if(asn !== undefined && entry.asns.has(asn)) {
+      await limit(entry.bot);
       return;
     }
-  }
-  if(asn && asnBots?.has(asn) && asnBotEntry) {
-    await limit(asnBotEntry[1]);
   }
 
 }
