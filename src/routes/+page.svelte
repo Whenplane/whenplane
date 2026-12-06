@@ -170,6 +170,8 @@
 	<title>When is the WAN Show?  {page.url.hostname === "whenwan.show" ? "whenwan.show" : "Whenplane"}</title>
 	<meta name="description" content={description}/>
 	<link rel="canonical" href="https://whenplane.com/"/>
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content="https://whenplane.com/"/>
 </svelte:head>
 
 {#if data.useWebSocket}
