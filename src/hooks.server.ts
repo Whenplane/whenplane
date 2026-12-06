@@ -255,7 +255,7 @@ export const handle: Handle = async ({ event, resolve }) => {
     }
 
     if(event.url.pathname === "/") {
-        response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 15 * 60}`);
+        response.headers.set("Cache-Control", `public, max-age=${isLargeNearWan() ? (isNearWan() ? 4 : 5 * 60) : 60 * 60}`);
     }
     if(event.url.pathname === "/floatplane") {
         response.headers.set("Cache-Control", `public, max-age=${isNearWan() ? 4 : 60 * 60}`);
