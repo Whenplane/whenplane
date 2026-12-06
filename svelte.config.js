@@ -35,6 +35,7 @@ const config = {
           "/history/show",
 					// "/.well-known/*",
 					"/favicon.ico",
+					"/og",
 					"/wan.png",
 
 					// Stuff that vulnerability crawlers like to spam (these should be blocked in cloudflare but include them here just in case)
