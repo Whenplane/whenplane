@@ -46,6 +46,7 @@ const bots = {
   "WordPress/": "WordPress",
   "ShapBot/": "ShapBot",
   "scrapy": "scrapy",
+  "epochal": "epochal",
   "example.com": "example.com",
   "Go-http": "Go-http",
   "node": "node",
