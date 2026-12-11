@@ -91,7 +91,7 @@ export const handle: Handle = async ({ event, resolve }) => {
         });
     }
 
-    if(!dev && !event.isDataRequest) await limitBots(event);
+    if(!dev) await limitBots(event);
 
     if(event.platform?.env?.REQUESTS && event.request.headers.has("host")) {
         event.platform?.env?.REQUESTS.writeDataPoint({
