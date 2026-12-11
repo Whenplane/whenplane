@@ -58,9 +58,14 @@ export const handle: Handle = async ({ event, resolve }) => {
       !event.isSubRequest &&
       !event.isRemoteRequest &&
       !event.cookies.get("id") &&
+      !event.url.pathname.startsWith("api") &&
       (
         event.url.pathname.startsWith("/history/show/") ||
-        (event.url.pathname.startsWith("/lttstore/") && event.url.pathname.includes("/products"))
+        (
+          event.url.pathname.startsWith("/lttstore/") &&
+          event.url.pathname.includes("/products") &&
+          !event.url.pathname.endsWith("/page")
+        )
       ) &&
       event.platform?.env?.ASSETS &&
       !(
