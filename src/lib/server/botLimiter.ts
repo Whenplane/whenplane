@@ -79,11 +79,11 @@ export async function limitBots(event: RequestEvent) {
 
   const db = event.platform?.env?.DB.withSession();
   if(!db) return;
-  if(first) {
-    first = false;
-    await db.prepare("create table if not exists bots (bot TEXT PRIMARY KEY, lastRequest INTEGER, lastUrl TEXT)")
-      .run();
-  }
+  // if(first) {
+  //   first = false;
+  //   await db.prepare("create table if not exists bots (bot TEXT PRIMARY KEY, lastRequest INTEGER, lastUrl TEXT)")
+  //     .run();
+  // }
   const ua = event.request.headers.get("user-agent");
 
   if(!ua) throw error(400, "User agent is required! If you are a bot, make sure to include either a link to contact info, or directly include contact info in the user-agent, so that I can contact you if your bot is misbehaving, instead of me just blocking you.");
