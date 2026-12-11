@@ -7,6 +7,7 @@ const lastLocalBotRequest: {[key: string]: {lastRequest: number, lastUrl?: strin
 
 const bots = {
   "facebook": "facebook",
+  "meta-webindexer": "facebook",
   "yandex.com/bots": "yandex",
   "ClaudeBot": "claude",
   "MJ12": "mj12",
