@@ -15,6 +15,7 @@
 	import XCircleFill from "svelte-bootstrap-icons/lib/XCircleFill.svelte";
 	import X from "svelte-bootstrap-icons/lib/X.svelte";
 	import { timeString } from "$lib/timeUtils.ts";
+	import CloudflareChallenge from "$lib/CloudflareChallenge.svelte";
 
 	let { children = typed<import('svelte').Snippet>() } = $props();
 
@@ -118,6 +119,8 @@
 {/if}
 
 {@render children?.()}
+
+<CloudflareChallenge />
 
 <style>
 	@reference "#app.css";
