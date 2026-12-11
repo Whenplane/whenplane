@@ -71,7 +71,7 @@ export const GET = (async ({platform}) => {
     if(localCache) {
       return json(localCache, {
         headers: {
-          "cache-control": `public, max-age=${Math.floor(cache_time / 1e3)}`,
+          "cache-control": `public, max-age=60`,
         }
       });
     }
