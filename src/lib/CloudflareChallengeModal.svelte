@@ -20,8 +20,8 @@
 	<div class="card preset-tonal-surface w-full max-w-md p-6 text-center">
 		<h2 id="cloudflare-challenge-title">Just a moment...</h2>
 		<p class="mt-2 opacity-75">
-			Cloudflare needs to verify your browser before we can load the next page. Complete the
-			check below and we'll continue automatically.
+			Cloudflare needs to verify your browser before we can continue. Complete the check below
+			and we'll continue automatically.
 		</p>
 		<div class="mt-4">
 			<Turnstile siteKey="0x4AAAAAAAxkT_jDLpLOTZfP" bind:passed />

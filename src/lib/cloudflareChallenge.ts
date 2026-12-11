@@ -29,28 +29,29 @@ export function resolveCloudflareChallenge(passed: boolean) {
     for (const resolve of toResolve) resolve(passed);
 }
 
-function isNavigationDataRequest(url: string) {
+function isSameOrigin(url: string) {
     try {
-        const parsed = new URL(url, location.href);
-        return parsed.origin === location.origin && parsed.pathname.endsWith("__data.json");
+        return new URL(url, location.href).origin === location.origin;
     } catch {
         return false;
     }
 }
 
 function isCloudflareChallenge(response: Response, url: string) {
-    if (!isNavigationDataRequest(url)) return false;
+    if (!isSameOrigin(url)) return false;
     // Cloudflare sets this header on challenge responses
     if (response.headers.get("cf-mitigated") === "challenge") return true;
-    // A challenge for a __data.json request is an html page with a 403 status
-    return response.status === 403 && !!response.headers.get("content-type")?.includes("text/html");
+    const isHtml = !!response.headers.get("content-type")?.includes("text/html");
+    if (!isHtml) return false;
+    return response.status === 403;
 }
 
 /**
- * Patches window.fetch so that if cloudflare challenges the __data.json request made when
- * navigating to a new page, we show a turnstile instead of letting sveltekit render a 403 error
- * page. Once the turnstile is completed, cloudflare has set the cf_clearance cookie, so we can
- * retry the request and the navigation continues as normal.
+ * Patches window.fetch so that if cloudflare challenges a request (this includes the
+ * __data.json request made when navigating to a new page, as well as /api requests made from
+ * load functions), we show a turnstile instead of letting the request fail. Once the turnstile
+ * is completed, cloudflare has set the cf_clearance cookie, so we can retry the request and
+ * whatever was waiting on it (like a navigation) continues as normal.
  */
 export function installCloudflareFetchInterceptor() {
     if (installed || typeof window === "undefined") return;
