@@ -4,9 +4,14 @@ export type CloudflareChallengeState = {
     open: boolean;
     /** The url of the request that was challenged, for debugging/display */
     url?: string;
+    /** Whether the last challenge was passed. Only meaningful when `open` is false. */
+    passed: boolean;
 };
 
-export const cloudflareChallenge = writable<CloudflareChallengeState>({ open: false });
+export const cloudflareChallenge = writable<CloudflareChallengeState>({
+    open: false,
+    passed: false
+});
 
 let waiters: ((passed: boolean) => void)[] = [];
 let installed = false;
@@ -18,15 +23,34 @@ let installed = false;
 export function requestCloudflareChallenge(url: string): Promise<boolean> {
     return new Promise((resolve) => {
         waiters.push(resolve);
-        cloudflareChallenge.set({ open: true, url });
+        cloudflareChallenge.set({ open: true, url, passed: false });
     });
 }
 
 export function resolveCloudflareChallenge(passed: boolean) {
     const toResolve = waiters;
     waiters = [];
-    cloudflareChallenge.set({ open: false });
+    cloudflareChallenge.set({ open: false, passed });
     for (const resolve of toResolve) resolve(passed);
+}
+
+/**
+ * If the url is a sveltekit __data.json request, returns the url of the page it was requested
+ * for. Otherwise returns null.
+ */
+export function pageUrlFromDataUrl(url: string): URL | null {
+    try {
+        const parsed = new URL(url, location.href);
+        const suffix = "/__data.json";
+        if (!parsed.pathname.endsWith(suffix)) return null;
+        parsed.pathname = parsed.pathname.slice(0, -suffix.length) || "/";
+        // these are added by sveltekit's load_data and are not part of the actual page url
+        parsed.searchParams.delete("x-sveltekit-invalidated");
+        parsed.searchParams.delete("x-sveltekit-trailing-slash");
+        return parsed;
+    } catch {
+        return null;
+    }
 }
 
 function isSameOrigin(url: string) {
