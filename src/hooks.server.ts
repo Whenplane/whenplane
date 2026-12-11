@@ -63,7 +63,10 @@ export const handle: Handle = async ({ event, resolve }) => {
         event.url.pathname.startsWith("/history/show/") ||
         (
           event.url.pathname.startsWith("/lttstore/") &&
-          event.url.pathname.includes("/products") &&
+          (
+            event.url.pathname.includes("/products") ||
+            event.url.pathname.includes("/collections")
+          ) &&
           !event.url.pathname.endsWith("/page")
         )
       ) &&
