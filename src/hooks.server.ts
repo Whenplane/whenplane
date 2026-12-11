@@ -68,7 +68,9 @@ export const handle: Handle = async ({ event, resolve }) => {
             event.url.pathname.includes("/collections")
           ) &&
           !event.url.pathname.endsWith("/page")
-        )
+        ) ||
+        event.url.pathname === "/history" ||
+        event.url.pathname === "/merch-messages"
       ) &&
       event.platform?.env?.ASSETS &&
       !(
