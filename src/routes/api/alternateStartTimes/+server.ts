@@ -3,7 +3,7 @@ import type { D1Database, D1DatabaseSession } from "@cloudflare/workers-types";
 import { retryD1 } from "$lib/utils.ts";
 import { dev } from "$app/environment";
 import { createMFResponse } from "$lib/server/MfResponseConverter.ts";
-import { isNearWan } from "$lib/timeUtils.ts";
+import { isLargeNearWan, isNearWan } from "$lib/timeUtils.ts";
 
 const cacheUrl = new URL("http://alternate-start-times-1").toString();
 
@@ -15,13 +15,13 @@ export const GET = (async ({platform}) => {
   const db = platform?.env?.DB.withSession();
   if(!db) throw error(503, "DB unavailable!");
 
-  // 2 hours cache time when not near wan, 30 minutes when near wan
-  const cache_time = isNearWan() ? 30 * 60e3 : 2 * 60 * 60e3;
+  // 12 hours cache time when nowhere near wan, 2 hours when close-ish to wan, 30 minutes when very close to wan
+  const cache_time = isLargeNearWan() ? (isNearWan() ? 30 * 60e3 : 2 * 60 * 60e3) : (12 * 60 * 60e3);
 
   if(Date.now() - localFetched < cache_time && localCache !== undefined) {
     return json(localCache, {
       headers: {
-        "cache-control": `public, max-age=${Math.floor(cache_time / 1e3)}`,
+        "cache-control": `public, max-age=${Math.floor((Date.now() - (localFetched + cache_time)) / 1e3)}`,
       }
     });
   }
@@ -37,7 +37,7 @@ export const GET = (async ({platform}) => {
     if(Date.now() - cached < cache_time) {
       return json(localCache, {
         headers: {
-          "cache-control": `public, max-age=${Math.floor(cache_time / 1e3)}`,
+          "cache-control": `public, max-age=${Math.floor((Date.now() - (localFetched + cache_time)) / 1e3)}`,
         }
       });
     }
