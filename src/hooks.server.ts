@@ -52,8 +52,38 @@ export const handleFetch: HandleFetch = async ({ event, request, fetch }) => {
 };
 
 export const handle: Handle = async ({ event, resolve }) => {
-    if(!dev) await limitBots(event);
     const ua = event.request.headers.get("user-agent");
+    if(
+      !event.isDataRequest &&
+      !event.isSubRequest &&
+      !event.isRemoteRequest &&
+      !event.cookies.get("id") &&
+      (
+        event.url.pathname.startsWith("/history/show/") ||
+        (event.url.pathname.startsWith("/lttstore/") && event.url.pathname.includes("/products"))
+      ) &&
+      event.platform?.env?.ASSETS &&
+      !(
+        event.platform.cf?.verifiedBotCategory === "Search Engine Crawler" &&
+        ua?.includes("Googlebot")
+      )
+    ) {
+        const assetUrl = new URL('/blank', event.url);
+
+        const res = await event.platform.env.ASSETS.fetch(assetUrl)
+
+        return new Response((await res.text())
+          .replaceAll("./", "/")
+          .replaceAll("base: new URL(\".\", location).pathname.slice(0, -1)", "base: \"\""), {
+            status: 200,
+            headers: {
+                'content-type': 'text/html; charset=utf-8',
+                'cache-control': 'no-store'
+            }
+        });
+    }
+
+    if(!dev) await limitBots(event);
 
     if(event.platform?.env?.REQUESTS && event.request.headers.has("host")) {
         event.platform?.env?.REQUESTS.writeDataPoint({

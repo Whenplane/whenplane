@@ -54,6 +54,8 @@ declare global {
                 TOPICS: D1Database;
 
                 CAPTIONS: R2Bucket;
+
+                ASSETS: Fetcher;
             },
             context?: {
                 /**
