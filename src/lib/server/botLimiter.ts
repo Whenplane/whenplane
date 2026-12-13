@@ -52,7 +52,6 @@ const bots = {
   "node": "node",
   "Bun/": "bun",
   "python-": "python",
-  "Foot": "Foot"
 }
 
 const CRAWL_DELAY = 60e3;
@@ -88,7 +87,8 @@ export async function limitBots(event: RequestEvent) {
   // }
   const ua = event.request.headers.get("user-agent");
 
-  if(!ua) throw error(400, "User agent is required! If you are a bot, make sure to include either a link to contact info, or directly include contact info in the user-agent, so that I can contact you if your bot is misbehaving, instead of me just blocking you.");
+  if(!ua || ua === "Foot")
+    throw error(400, "A valid User-Agent header is required! If you are a bot, please identify yourself and make sure to include either a link to contact info, or directly include contact info in the user-agent, so that I can contact you if your bot is misbehaving, instead of me just blocking you.");
 
   async function limit(bot: string) {
     const urlStr = (() => {
