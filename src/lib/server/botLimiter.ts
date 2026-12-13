@@ -52,6 +52,7 @@ const bots = {
   "node": "node",
   "Bun/": "bun",
   "python-": "python",
+  "Foot": "Foot"
 }
 
 const CRAWL_DELAY = 60e3;
