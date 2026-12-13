@@ -61,7 +61,7 @@ It also saves disk space if you have multiple projects with the same dependencie
 The [SvelteKit docs](https://kit.svelte.dev/docs/project-structure) are a great way to
 learn the structure of the project, as well as what certain files/folders are there for.
 
-I would also recommend going through the [Svelte Tutorial](https://svelte.dev/tutorial/basics)
+I would also recommend going through the [Svelte Tutorial](https://svelte.dev/tutorial/svelte/welcome-to-svelte)
 (at least the intro) to understand svelte components. If you already know HTML/JS/CSS, it's easy!
 (I actually had *fun* while learning svelte)
 
