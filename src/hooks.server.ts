@@ -67,7 +67,7 @@ export const handle: Handle = async ({ event, resolve }) => {
             event.url.pathname.includes("/products") ||
             event.url.pathname.includes("/collections")
           ) &&
-          !event.url.pathname.endsWith("/page")
+          !event.url.pathname.endsWith("/changeImage")
         ) ||
         event.url.pathname === "/history" ||
         event.url.pathname === "/merch-messages"
