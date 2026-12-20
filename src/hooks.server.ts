@@ -80,7 +80,9 @@ export const handle: Handle = async ({ event, resolve }) => {
     ) {
         const assetUrl = new URL('/blank', event.url);
 
-        const res = await event.platform.env.ASSETS.fetch(assetUrl)
+        const res = await event.platform.env.ASSETS.fetch(assetUrl);
+
+        console.log("Responding with static CSR-only page!");
 
         return new Response((await res.text())
           .replaceAll("./", "/")
