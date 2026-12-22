@@ -59,7 +59,6 @@
 	let invalidationInterval: number | undefined;
 	let lastInvalidation = Date.now();
 
-	let i = 0;
 	function invalidate() {
 		// Only update in the background if there hasnt been an update for 30 minutes
 		if(document.hidden && Date.now() - lastInvalidation < 30 * 60e3) {
@@ -70,8 +69,8 @@
 
 
 		const isAwayFromWan = day < 5 || (data.hasDone && !(data.liveStatus?.twitch?.isWAN && data.liveStatus?.twitch?.isLive))
-		// update less often when far away from wan time (but bypass if last update was more than a minute ago)
-		if(isAwayFromWan && i++ % 6 !== 0 && Date.now() - lastInvalidation < 60e3) {
+		// update less often when far away from wan time (but bypass if last update was more than an hour ago)
+		if(isAwayFromWan && Math.random() > 0.25 && Date.now() - lastInvalidation < 60 * 60e3) {
 			return;
 		}
 
