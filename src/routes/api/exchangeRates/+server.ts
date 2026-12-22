@@ -65,10 +65,16 @@ export const GET = (async ({platform, fetch, locals, url}) => {
   locals.addTiming({id: "cf-cache", duration: Date.now() - cacheStart})
 
 
-  const response: LatestExchangeRate = await retry(() =>
-    fetch("https://open.er-api.com/v6/latest/" + currency)
-      .then(response => response.json())
-  )
+  const fetchRates = (url: string) => fetch(url)
+    .then(response => response.json() as Promise<LatestExchangeRate>)
+    .then(data => {
+      if(data?.result !== "success" || !data.rates) throw new Error("Exchange rate error: " + (data?.["error-type"] ?? "no rates"));
+      return data;
+    });
+
+  const response: LatestExchangeRate = await retry(() => fetchRates("https://open.er-api.com/v6/latest/" + currency))
+    // same response shape, ECB reference rates (USD and CAD are both covered)
+    .catch(() => fetchRates("https://allratestoday.com/api/open/latest/" + currency))
     .catch(() => {
       return {
         result: "success",
